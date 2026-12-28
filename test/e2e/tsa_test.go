@@ -499,8 +499,11 @@ func logPods(t *testing.T, ctx context.Context, ns string, labels map[string]str
 	}
 	tail := int64(80)
 	for _, p := range pods.Items {
-		out, err := clientset.CoreV1().Pods(ns).GetLogs(p.Name, &corev1.PodLogOptions{TailLines: &tail}).DoRaw(ctx)
-		t.Logf("pod %s log (%v):\n%s", p.Name, err, out)
+		for _, c := range p.Spec.Containers {
+			opts := &corev1.PodLogOptions{Container: c.Name, TailLines: &tail}
+			out, err := clientset.CoreV1().Pods(ns).GetLogs(p.Name, opts).DoRaw(ctx)
+			t.Logf("pod %s container %s log (%v):\n%s", p.Name, c.Name, err, out)
+		}
 	}
 }
 

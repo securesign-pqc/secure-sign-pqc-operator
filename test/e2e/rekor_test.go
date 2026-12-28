@@ -526,7 +526,7 @@ func (v cosignatureVerifier) Verify(msg, sig []byte) bool {
 const (
 	identitySeparator = "c2sp.org/idleaf-tlog"
 	contextKey        = "context"
-	receiptMLDSA44    = 0x06
+	receiptMLDSA44    = 0x01
 )
 
 // identityEntry is a public key credential entry: a message hash and a
