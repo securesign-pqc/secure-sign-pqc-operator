@@ -1,7 +1,5 @@
 # The operator image deploy and build-installer set in config/manager.
 IMG ?= controller:latest
-# The year in generated file headers.
-YEAR ?= $(shell date +%Y)
 
 SHELL = /usr/bin/env bash -o pipefail
 .SHELLFLAGS = -ec
@@ -23,7 +21,11 @@ manifests: controller-gen ## Generate ClusterRole and CustomResourceDefinition o
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
-	"$(CONTROLLER_GEN)" object:headerFile="hack/boilerplate.go.txt",year=$(YEAR) paths="./..."
+	@for d in $$(grep -rl --include='*.go' --exclude-dir=.git --exclude-dir=bin --exclude-dir=vendor '+kubebuilder:object:generate=true' . | xargs -n1 dirname | sort -u); do \
+	  d="./$${d#./}" f="$$d/zz_generated.deepcopy.go" y=; \
+	  [ ! -f "$$f" ] || y=$$(sed -n 's/^Copyright \([0-9]\{4\}\)\.$$/\1/p;/^Copyright/q' "$$f"); \
+	  "$(CONTROLLER_GEN)" object:headerFile="hack/boilerplate.go.txt",year=$${y:-$$(date +%Y)} paths="$$d/..."; \
+	done
 
 .PHONY: fmt
 fmt: ## Run go fmt against code.
